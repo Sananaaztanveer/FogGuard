@@ -1,5 +1,9 @@
 import json
+import uuid
 from pathlib import Path
+from datetime import datetime, timezone
+
+import boto3
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -8,7 +12,16 @@ from pydantic import BaseModel, Field
 from backend.app.services.risk_engine import calculate_connection_risk
 from backend.app.services.alternative_service import get_alternative_advice
 
+# LocalStack DynamoDB connection
+dynamodb = boto3.resource(
+    "dynamodb",
+    endpoint_url="http://localhost:4566",
+    region_name="us-east-1",
+    aws_access_key_id="test",
+    aws_secret_access_key="test"
+)
 
+risk_table = dynamodb.Table("FogGuardRiskAssessments")
 app = FastAPI(
     title="FogGuard API",
     description="Smart Train Connection Assistant",
@@ -88,7 +101,18 @@ def assess_risk(request: RiskRequest):
         )
 
         result["alternative_advice"] = alternative_advice
-
+        # Save risk assessment in DynamoDB
+        risk_table.put_item(
+            Item={
+                "assessment_id": str(uuid.uuid4()),
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "scheduled_arrival": request.scheduled_arrival,
+                "connecting_departure": request.connecting_departure,
+                "reported_delay": request.reported_delay,
+                "fog_level": request.fog_level,
+                "result_json": json.dumps(result)
+            }
+        )
         return result
 
     except ValueError as error:
