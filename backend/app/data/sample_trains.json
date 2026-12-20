@@ -1,0 +1,25 @@
+{
+  "data_type": "SIMULATED_DEMO_DATA",
+  "trains": [
+    {
+      "train_id": "FG101",
+      "train_name": "FogGuard Express",
+      "source": "Hyderabad",
+      "destination": "Warangal",
+      "departure": "08:00",
+      "arrival": "10:00",
+      "delay_minutes": 20,
+      "fog_level": "moderate"
+    },
+    {
+      "train_id": "FG102",
+      "train_name": "FogGuard Superfast",
+      "source": "Warangal",
+      "destination": "Vijayawada",
+      "departure": "11:00",
+      "arrival": "13:30",
+      "delay_minutes": 10,
+      "fog_level": "light"
+    }
+  ]
+}

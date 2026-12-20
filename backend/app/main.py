@@ -1,0 +1,95 @@
+import json
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+
+from backend.app.services.risk_engine import calculate_connection_risk
+from backend.app.services.alternative_service import get_alternative_advice
+
+
+app = FastAPI(
+    title="FogGuard API",
+    description="Smart Train Connection Assistant",
+    version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
+    ],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+class RiskRequest(BaseModel):
+    scheduled_arrival: int = Field(ge=0)
+    connecting_departure: int = Field(ge=0)
+    reported_delay: int = Field(ge=0)
+    fog_level: str
+    minimum_transfer: int = Field(default=10, ge=0)
+
+
+@app.get("/")
+def home():
+    return {
+        "message": "Welcome to FogGuard!",
+        "status": "Running successfully"
+    }
+
+
+@app.get("/api/health")
+def health_check():
+    return {
+        "status": "healthy",
+        "project": "FogGuard"
+    }
+
+
+@app.get("/api/trains")
+def get_trains():
+    data_file = Path(__file__).parent / "data" / "sample_trains.json"
+
+    try:
+        with open(data_file, "r", encoding="utf-8") as file:
+            return json.load(file)
+
+    except FileNotFoundError:
+        raise HTTPException(
+            status_code=500,
+            detail="Train data file not found"
+        )
+
+    except json.JSONDecodeError:
+        raise HTTPException(
+            status_code=500,
+            detail="Invalid train data format"
+        )
+
+
+@app.post("/api/risk/assess")
+def assess_risk(request: RiskRequest):
+    try:
+        result = calculate_connection_risk(
+            scheduled_arrival=request.scheduled_arrival,
+            connecting_departure=request.connecting_departure,
+            reported_delay=request.reported_delay,
+            fog_level=request.fog_level,
+            minimum_transfer=request.minimum_transfer
+        )
+
+        alternative_advice = get_alternative_advice(
+            result["risk_level"]
+        )
+
+        result["alternative_advice"] = alternative_advice
+
+        return result
+
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error))

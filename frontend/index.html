@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+        content="FogGuard - Smart Train Connection Assistant">
+
+    <title>FogGuard | Smart Train Connection Assistant</title>
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="site-header">
+        <div class="container header-content">
+
+            <div class="brand">
+                <img
+                    src="FogGuard Train Travel Badge.png"
+                    alt="FogGuard Train Travel Logo"
+                    class="brand-logo"
+                >
+
+                <div class="brand-text">
+                    <h1>FogGuard</h1>
+                    <p>Smart Train Connection Assistant</p>
+                </div>
+            </div>
+
+        </div>
+    </header>
+
+
+    <!-- HERO SECTION -->
+    <section class="hero">
+        <div class="container">
+
+            <p class="eyebrow">SMART TRAVEL ASSISTANT</p>
+
+            <h2>TRAVEL SMARTER</h2>
+
+            <h3>
+                Never miss a connection<br>
+                without knowing the risk.
+            </h3>
+
+            <p>
+                Assess your train connection using delay information,
+                fog conditions and minimum transfer time.
+            </p>
+
+        </div>
+    </section>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="container main-grid">
+
+        <!-- JOURNEY FORM -->
+        <section class="card form-card">
+
+            <h2>Journey Details</h2>
+
+            <p>Enter your train journey information below.</p>
+
+            <form id="risk-form">
+
+                <div class="form-group">
+                    <label for="scheduled-arrival">
+                        Scheduled Arrival Time
+                    </label>
+
+                    <input
+                        type="time"
+                        id="scheduled-arrival"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="connecting-departure">
+                        Connecting Train Departure
+                    </label>
+
+                    <input
+                        type="time"
+                        id="connecting-departure"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="reported-delay">
+                        Reported Delay (minutes)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="reported-delay"
+                        min="0"
+                        value="0"
+                        required
+                    >
+                </div>
+
+
+                <div class="form-group">
+                    <label for="fog-level">
+                        Fog Condition
+                    </label>
+
+                    <select id="fog-level" required>
+                        <option value="clear">Clear</option>
+                        <option value="light">Light</option>
+                        <option value="moderate" selected>Moderate</option>
+                        <option value="dense">Dense</option>
+                    </select>
+                </div>
+
+
+                <div class="form-group">
+                    <label for="minimum-transfer">
+                        Minimum Transfer Time (minutes)
+                    </label>
+
+                    <input
+                        type="number"
+                        id="minimum-transfer"
+                        min="0"
+                        value="10"
+                        required
+                    >
+                </div>
+
+
+                <p id="form-error" class="error-message" hidden></p>
+
+
+                <div class="button-group">
+
+                    <button type="submit" id="submit-btn" class="primary-btn">
+                        <span class="btn-label">Assess Connection Risk</span>
+                    </button>
+
+                    <button type="button" id="reset-btn" class="secondary-btn">
+                        Reset
+                    </button>
+
+                </div>
+
+            </form>
+
+        </section>
+
+
+        <!-- RESULTS SECTION -->
+        <section class="card results-card">
+
+            <h2>Connection Risk Assessment</h2>
+
+            <div id="results-empty">
+
+                <div class="empty-icon">🚆</div>
+
+                <h3>Your Results Will Appear Here</h3>
+
+                <p>
+                    Enter your journey details and assess your
+                    connection risk.
+                </p>
+
+            </div>
+
+
+            <div id="results-loading" hidden>
+                <p>Assessing your train connection...</p>
+            </div>
+
+
+            <div id="results-error" hidden>
+                <p>Unable to assess connection risk.</p>
+            </div>
+
+
+            <div id="results-content" hidden>
+
+                <div id="risk-banner">
+
+                    <span id="risk-icon"></span>
+
+                    <h3 id="risk-value"></h3>
+
+                    <p id="risk-message"></p>
+
+                </div>
+
+
+                <div class="metrics-grid">
+
+                    <div class="metric">
+                        <h4>Remaining Connection Buffer</h4>
+                        <p id="m-buffer">--</p>
+                    </div>
+
+                    <div class="metric">
+                        <h4>Expected Arrival</h4>
+                        <p id="m-expected">--</p>
+                        <small id="m-expected-sub"></small>
+                    </div>
+
+                    <div class="metric">
+                        <h4>Fog Padding</h4>
+                        <p id="m-fog">--</p>
+                        <small id="m-fog-level"></small>
+                    </div>
+
+                    <div class="metric">
+                        <h4>Scheduled Gap</h4>
+                        <p id="m-gap">--</p>
+                    </div>
+
+                    <div class="metric">
+                        <h4>Effective Arrival</h4>
+                        <p id="m-effective">--</p>
+                        <small id="m-effective-sub"></small>
+                    </div>
+
+                </div>
+
+
+                <div id="alternative-advice" hidden>
+
+                    <h3>Recommended Actions</h3>
+
+                    <p id="alternative-message"></p>
+
+                    <ul id="alternative-suggestions"></ul>
+
+                </div>
+
+
+                <p id="data-source"></p>
+
+                <p id="api-disclaimer"></p>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- TRAIN INFORMATION -->
+    <section class="container train-section">
+
+        <div class="card">
+
+            <h2>Sample Train Information</h2>
+
+            <p>
+                Example train records provided by the backend.
+            </p>
+
+            <div id="trains-loading">
+                Loading sample train information...
+            </div>
+
+            <div id="trains-error" hidden>
+                Unable to load train information.
+            </div>
+
+            <div id="trains-container" class="trains-grid"></div>
+
+            <p class="small-note">
+                Note: These are simulated sample records,
+                not live railway schedules.
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- DISCLAIMER -->
+    <section class="container disclaimer">
+
+        <h3>Important Information</h3>
+
+        <p>
+            FogGuard provides an estimated connection-risk assessment.
+            It does not guarantee train arrival times or confirm actual
+            train availability. Always verify journey information with
+            official railway sources.
+        </p>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="site-footer">
+
+        <p>
+            FogGuard | Smart Train Connection Assistant
+        </p>
+
+        <p>Built for smarter and safer travel decisions.</p>
+
+    </footer>
+
+
+    <!-- JAVASCRIPT -->
+    <script src="js/app.js"></script>
+
+</body>
+</html>
