@@ -51,6 +51,11 @@ const apiDisclaimer = document.getElementById("api-disclaimer");
 const trainsLoading = document.getElementById("trains-loading");
 const trainsError = document.getElementById("trains-error");
 const trainsContainer = document.getElementById("trains-container");
+// RISK HISTORY ELEMENTS
+const historyLoading = document.getElementById("history-loading");
+const historyError = document.getElementById("history-error");
+const historyEmpty = document.getElementById("history-empty");
+const historyContainer = document.getElementById("history-container");
 
 
 // ============================================
@@ -229,9 +234,10 @@ function displayRiskResult(data) {
         "UNKNOWN";
 
     const message =
-        data.message ||
-        data.risk_message ||
-        "Connection risk assessment completed.";
+    data.connection_advice ||
+    data.message ||
+    data.risk_message ||
+    "Connection risk assessment completed.";
 
     if (riskValue) {
         riskValue.textContent = riskLevel;
@@ -307,11 +313,22 @@ function displayRiskResult(data) {
     }
 
     if (alternativeSuggestions) {
-        alternativeSuggestions.innerHTML = `
-            <li>Contact railway staff to check alternative arrangements.</li>
-            <li>Check the next available connecting service.</li>
-            <li>Confirm alternative travel options before making a decision.</li>
-        `;
+
+    alternativeSuggestions.innerHTML = "";
+
+    const suggestions =
+        data.alternative_advice?.suggestions || [];
+
+    suggestions.forEach(suggestion => {
+
+        const li = document.createElement("li");
+
+        li.textContent = suggestion;
+
+        alternativeSuggestions.appendChild(li);
+
+    });
+
     }
 
     // Data source
@@ -590,7 +607,78 @@ async function loadTrains() {
     }
 }
 
+// ============================================
+// LOAD RISK HISTORY
+// ============================================
 
+async function loadRiskHistory() {
+
+    if (!historyContainer) return;
+
+    try {
+
+        historyLoading.hidden = false;
+        historyError.hidden = true;
+        historyEmpty.hidden = true;
+
+        const response = await fetch(`${API_URL}/risk/history`);
+
+        if (!response.ok) {
+            throw new Error("Unable to load risk history.");
+        }
+
+        const data = await response.json();
+
+        historyContainer.innerHTML = "";
+
+        const assessments = data.assessments || [];
+
+        if (assessments.length === 0) {
+            historyEmpty.hidden = false;
+            return;
+        }
+
+        assessments.forEach(item => {
+
+            const card = document.createElement("div");
+            card.className = "train-card";
+
+            const title = document.createElement("h3");
+            title.textContent = item.result.risk_level;
+
+            const details = document.createElement("p");
+            details.textContent =
+                `Scheduled arrival: ${minutesToTime(item.scheduled_arrival)}`;
+
+            const departure = document.createElement("p");
+            departure.textContent =
+                `Connecting departure: ${minutesToTime(item.connecting_departure)}`;
+
+            const delay = document.createElement("p");
+            delay.textContent =
+                `Reported delay: ${item.reported_delay} minutes`;
+
+            const fog = document.createElement("p");
+            fog.textContent =
+                `Fog level: ${item.fog_level}`;
+
+            card.append(title, details, departure, delay, fog);
+
+            historyContainer.appendChild(card);
+
+        });
+
+    } catch (error) {
+
+        console.error("Risk history error:", error);
+        historyError.hidden = false;
+
+    } finally {
+
+        historyLoading.hidden = true;
+
+    }
+}
 // ============================================
 // EVENT LISTENERS
 // ============================================
@@ -617,6 +705,7 @@ function initializeFogGuard() {
     }
 
     loadTrains();
+     loadRiskHistory();
 }
 
 if (document.readyState === "loading") {

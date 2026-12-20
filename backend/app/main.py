@@ -117,3 +117,24 @@ def assess_risk(request: RiskRequest):
 
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error))
+
+@app.get("/api/risk/history")
+def get_risk_history():
+    response = risk_table.scan()
+
+    assessments = response.get("Items", [])
+
+    assessments.sort(
+        key=lambda item: item.get("created_at", ""),
+        reverse=True
+    )
+
+    for assessment in assessments:
+        assessment["result"] = json.loads(
+            assessment.pop("result_json")
+        )
+
+    return {
+        "total_assessments": len(assessments),
+        "assessments": assessments
+    }

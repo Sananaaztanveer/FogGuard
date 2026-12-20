@@ -70,3 +70,7 @@ FogGuard provides estimated connection-risk information for assistance and demon
 ## 💡 Our Goal
 
 To make train journeys easier to plan by helping passengers understand connection risks and make more informed travel decisions.
+
+## 📌 Project Status
+
+FogGuard is currently in its development and testing stage. We are preparing for our upcoming hackathon submission. More improvements and features may be added soon.
